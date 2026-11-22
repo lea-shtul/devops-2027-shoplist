@@ -18,7 +18,13 @@ spec:
       containers:
         - name: stats
           image: {{ .Values.stats.image.repository }}:{{ .Values.stats.image.tag }}
-
+          resources:
+            requests:
+              cpu: {{ .Values.stats.resources.requests.cpu | quote }}
+              memory: {{ .Values.stats.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.stats.resources.limits.cpu | quote }}
+              memory: {{ .Values.stats.resources.limits.memory }}
           imagePullPolicy: {{ .Values.imagePullPolicy }}
           env:
             - name: BACKEND_URL
