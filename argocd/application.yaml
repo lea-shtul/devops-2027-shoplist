@@ -15,6 +15,9 @@ spec:
     helm:
       valueFiles:
         - values-registry.yaml
+      parameters:                    
+        - name: postgres.password    
+          value: shoplist-dev-pass    
 
   destination:
     server: https://kubernetes.default.svc
