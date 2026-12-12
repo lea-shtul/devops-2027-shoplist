@@ -1,0 +1,56 @@
+
+
+stages:
+  - test
+  - build
+
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+
+backend-check:
+  stage: test
+  image: python:3.11
+  script:
+    - for f in $(find app/backend -name '*.py'); do python3 -m py_compile "$f"; done
+backend-unit-tests:
+  stage: test
+  image: python:3.11
+  script:
+    - cd app/backend
+    - pip install -r requirements.txt pytest
+    - python -m pytest -v
+
+
+stats-check:
+  stage: test
+  image: node:20
+  script:
+    - for f in $(find app/stats -name '*.js' -not -path '*/node_modules/*'); do node --check "$f"; done
+
+chart-lint:
+  stage: test
+  image:
+    name: alpine/helm:3.16.2
+    entrypoint: [""]
+  script:
+    - helm lint helm/shoplist
+
+
+build:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  parallel:
+    matrix:
+      - SERVICE: [backend, stats, frontend]
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - IMAGE="$CI_REGISTRY_IMAGE/$SERVICE"
+    - docker build -t "$IMAGE:$CI_COMMIT_SHORT_SHA" -t "$IMAGE:latest" "app/$SERVICE"
+    - docker push "$IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$IMAGE:latest"
