@@ -1,14 +1,16 @@
-
 imagePullPolicy: IfNotPresent
 
 backend:
   image:
     repository: ghcr.io/lea-shtul/shoplist-backend
+    tag: "93c279d"
 
 stats:
   image:
     repository: ghcr.io/lea-shtul/shoplist-stats
+    tag: "93c279d"
 
 frontend:
   image:
     repository: ghcr.io/lea-shtul/shoplist-frontend
+    tag: "93c279d"
