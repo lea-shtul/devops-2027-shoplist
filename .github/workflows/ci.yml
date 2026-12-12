@@ -65,19 +65,19 @@ jobs:
         run: echo "Pushed $IMAGE:$TAG" >> "$GITHUB_STEP_SUMMARY"
 
     deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
+      needs: build
+      runs-on: ubuntu-latest
+      permissions:
+        contents: write
+      steps:
+        - uses: actions/checkout@v6
 
-      - name: Write the new tag to Git
-        run: |
-          TAG=${GITHUB_SHA::7}
-          sed -i -E "s/^(\s+tag:).*/\1 \"$TAG\"/" helm/shoplist/values-registry.yaml
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions@github.com"
-          git commit -am "Deploy $TAG" || echo "nothing to commit"
-          git pull --rebase
-          git push
+        - name: Write the new tag to Git
+          run: |
+           TAG=${GITHUB_SHA::7}
+           sed -i -E "s/^(\s+tag:).*/\1 \"$TAG\"/" helm/shoplist/values-registry.yaml
+           git config user.name "github-actions[bot]"
+           git config user.email "github-actions@github.com"
+           git commit -am "Deploy $TAG" || echo "nothing to commit"
+           git pull --rebase
+           git push
